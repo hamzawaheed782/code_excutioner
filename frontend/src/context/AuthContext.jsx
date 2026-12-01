@@ -11,22 +11,36 @@ export const AuthProvider = ({ children }) => {
     authApi
       .getMe()
       .then((res) => setUser(res.data))
-      .catch(() => setUser(null))
+      .catch(() => {
+        localStorage.removeItem("token");
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (credentials) => {
     const res = await authApi.login(credentials);
+    if (res.token) {
+      localStorage.setItem("token", res.token);
+    }
     setUser(res.data);
   };
 
   const register = async (details) => {
     const res = await authApi.register(details);
+    if (res.token) {
+      localStorage.setItem("token", res.token);
+    }
     setUser(res.data);
   };
 
   const logout = async () => {
-    await authApi.logout();
+    try {
+      await authApi.logout();
+    } catch (_e) {
+      // ignore
+    }
+    localStorage.removeItem("token");
     setUser(null);
   };
 

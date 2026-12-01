@@ -10,8 +10,31 @@ const userRoutes = require("./routes/user.routes");
 
 const app = express();
 
-// DEVELOPER: set CLIENT_URL in backend/.env — frontend origin allowed to send cookies
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+// Explicit CORS — owns ALL cors since Lambda Function URL CORS must be DISABLED.
+// Two CORS layers (Lambda + Express) produce duplicate headers which browsers reject.
+const ALLOWED_ORIGINS = [
+  "http://localhost:5173",                          // local dev
+  "https://d1vx8ovdborz0r.cloudfront.net",         // production CloudFront
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // allow server-to-server requests (no origin) and listed origins
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS: origin ${origin} not allowed`));
+    }
+  },
+  credentials: true,                 // allow cookies / Authorization header
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+  exposedHeaders: ["set-cookie"],
+};
+
+// Handle OPTIONS preflight for every route BEFORE any other middleware
+app.options("*", cors(corsOptions));
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
@@ -19,6 +42,7 @@ app.use(passport.initialize());
 app.use("/api/auth", authRoutes);
 app.use("/api/submissions", submissionRoutes);
 app.use("/api/users", userRoutes);
+
 
 // centralized error handler
 app.use((err, _req, res, _next) => {

@@ -3,7 +3,11 @@ const ApiError = require("../../utils/ApiError");
 const asyncHandler = require("../../utils/asyncHandler");
 
 const verifyJWT = asyncHandler(async (req, _res, next) => {
-  const token = req.cookies?.token;
+  const authHeader = req.headers.authorization;
+  const token =
+    req.cookies?.token ||
+    (authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : authHeader);
+
   if (!token) throw new ApiError(401, "Not authenticated");
 
   try {

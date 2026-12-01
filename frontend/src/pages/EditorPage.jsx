@@ -1,18 +1,38 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import CodeEditor from "../components/editor/CodeEditor";
+import CodeEditor, { HELLO_WORLD, LANGUAGES } from "../components/editor/CodeEditor";
 import ResultPanel from "../components/editor/ResultPanel";
 import { runCode } from "../api/submission.api";
 import { useAuth } from "../context/AuthContext";
 
+const DEFAULT_LANGUAGE = "python";
+
 const EditorPage = () => {
   const { user, logout } = useAuth();
-  const [language, setLanguage] = useState("python");
-  const [code, setCode] = useState("");
+  const [language, setLanguage] = useState(DEFAULT_LANGUAGE);
+  // Start with the Python Hello World snippet and tutorial mode active
+  const [code, setCode] = useState(HELLO_WORLD[DEFAULT_LANGUAGE]);
+  const [isTutorial, setIsTutorial] = useState(true);
   const [stdin, setStdin] = useState("");
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
+
+  // Mobile stdin drawer
+  const [stdinOpen, setStdinOpen] = useState(false);
+
+  // When the user picks a different language, show that language's Hello World snippet
+  const handleLanguageChange = (lang) => {
+    setLanguage(lang);
+    setCode(HELLO_WORLD[lang] ?? "");
+    setIsTutorial(true);
+  };
+
+  // Called when the user presses any key except Tab — clears the snippet
+  const dismissTutorial = () => {
+    setIsTutorial(false);
+    setCode("");
+  };
 
   const handleRun = async () => {
     setRunning(true);
@@ -28,11 +48,14 @@ const EditorPage = () => {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh", padding: "1.5rem", gap: "1rem" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+    <div className="page-shell">
+      {/* ── Header ── */}
+      <header className="app-header">
         <h2>code-runner</h2>
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-          <span style={{ color: "var(--text-muted)" }}>{user?.name}</span>
+        <div className="app-header-nav">
+          <span className="header-username" style={{ color: "var(--text-muted)" }}>
+            {user?.name}
+          </span>
           <Link to="/history" className="btn btn-ghost">
             History
           </Link>
@@ -42,24 +65,53 @@ const EditorPage = () => {
         </div>
       </header>
 
-      {error && <span style={{ color: "var(--error)" }}>{error}</span>}
+      {error && (
+        <span style={{ color: "var(--error)", fontSize: "0.85rem", flexShrink: 0 }}>
+          {error}
+        </span>
+      )}
 
-      <div style={{ display: "flex", gap: "1rem", flex: 1, minHeight: 0 }}>
-        <div style={{ flex: 2, minHeight: 0 }}>
+      {/* ── Main workspace — always shows both panels ── */}
+      <div className="editor-workspace">
+        {/* Editor column */}
+        <div style={{ flex: 2, minHeight: 0, display: "flex", flexDirection: "column" }}>
           <CodeEditor
             language={language}
-            onLanguageChange={setLanguage}
+            onLanguageChange={handleLanguageChange}
             code={code}
             onCodeChange={setCode}
             stdin={stdin}
             onStdinChange={setStdin}
             onRun={handleRun}
             running={running}
+            isTutorial={isTutorial}
+            onDismissTutorial={dismissTutorial}
+            stdinOpen={stdinOpen}
+            onStdinToggle={() => setStdinOpen((o) => !o)}
           />
         </div>
+
+        {/* Result column */}
         <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
           <ResultPanel result={result} />
         </div>
+      </div>
+
+      {/* ── Mobile sticky bottom toolbar ── */}
+      <div className="sticky-toolbar">
+        <select
+          className="input"
+          style={{ flex: 1 }}
+          value={language}
+          onChange={(e) => handleLanguageChange(e.target.value)}
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l.value} value={l.value}>{l.label}</option>
+          ))}
+        </select>
+        <button className="btn btn-primary" onClick={handleRun} disabled={running}>
+          {running ? "Running…" : "▶ Run"}
+        </button>
       </div>
     </div>
   );
