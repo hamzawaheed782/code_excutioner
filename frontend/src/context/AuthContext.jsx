@@ -10,8 +10,12 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     authApi
       .getMe()
-      .then((res) => setUser(res.data))
+      .then((res) => {
+        console.info("[AUTH]", "Existing session found", res.data);
+        setUser(res.data);
+      })
       .catch(() => {
+        console.warn("[AUTH]", "No valid session");
         localStorage.removeItem("token");
         setUser(null);
       })
@@ -23,7 +27,9 @@ export const AuthProvider = ({ children }) => {
     if (res.token) {
       localStorage.setItem("token", res.token);
     }
+    console.info("[AUTH]", "Updating authenticated user state", res.data);
     setUser(res.data);
+    return res;
   };
 
   const register = async (details) => {
@@ -32,6 +38,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem("token", res.token);
     }
     setUser(res.data);
+    return res;
   };
 
   const logout = async () => {

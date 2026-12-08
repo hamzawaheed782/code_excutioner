@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import CodeEditor, { HELLO_WORLD, LANGUAGES } from "../components/editor/CodeEditor";
 import ResultPanel from "../components/editor/ResultPanel";
@@ -17,6 +17,10 @@ const EditorPage = () => {
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    console.info("[EDITOR]", "Editor page reached", { user: user?.name });
+  }, [user]);
 
   // Mobile stdin drawer
   const [stdinOpen, setStdinOpen] = useState(false);
