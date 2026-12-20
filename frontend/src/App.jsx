@@ -7,6 +7,14 @@ import HistoryPage from "./pages/HistoryPage";
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return null;
+  console.info("[ROUTE]", "Protected route check", {
+    path: window.location.pathname,
+    authenticated: Boolean(user),
+    loading,
+  });
+  if (!user) {
+    console.warn("[ROUTE]", "Authentication required — redirecting to /");
+  }
   return user ? children : <Navigate to="/" replace />;
 };
 

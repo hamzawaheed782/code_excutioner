@@ -24,7 +24,6 @@ passport.use(
             authProvider: "google",
           });
         }
-
         return done(null, student);
       } catch (err) {
         return done(err, null);

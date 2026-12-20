@@ -130,3 +130,187 @@ code, pre, .mono {
     transform: translateY(0);
   }
 }
+
+.btn-danger {
+  background: color-mix(in srgb, var(--error) 60%, white);
+  color: #a33d3d;
+  border: 1px solid color-mix(in srgb, var(--error) 70%, white);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 80%, white);
+  color: #7a2020;
+  transform: translateY(-1px);
+}
+
+/* ─── Responsive layout helpers ──────────────────────────────────────────── */
+
+/* Editor page — main two-column workspace */
+.editor-workspace {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+}
+
+
+/* History page — list + detail side by side */
+.history-workspace {
+  display: flex;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+/* Landing page — hero + auth side by side */
+.landing-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.landing-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.landing-auth {
+  width: 380px;
+  padding: 3rem 2.5rem;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+/* Page wrapper */
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 1.25rem 1.5rem;
+  gap: 1rem;
+}
+
+/* App header shared styles */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.app-header-nav {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Sticky bottom toolbar — hidden on desktop, shown on mobile */
+.sticky-toolbar {
+  display: none;
+}
+
+/* stdin collapse toggle — hidden on desktop */
+.stdin-toggle {
+  display: none;
+}
+
+/* ─── Mobile (≤ 640px) ───────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .page-shell {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  /* Stack editor + result vertically — both always visible */
+  .editor-workspace {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  /* Sticky bottom toolbar replaces inline toolbar */
+  .sticky-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  /* Hide the in-card toolbar on mobile (toolbar moves to sticky bar) */
+  .editor-card-toolbar {
+    display: none;
+  }
+
+  /* stdin toggle visible on mobile */
+  .stdin-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-top: 1px solid var(--border);
+    width: 100%;
+    font-family: "Inter", sans-serif;
+  }
+
+  /* Username hidden on small screens */
+  .header-username {
+    display: none;
+  }
+
+  /* Smaller heading */
+  .app-header h2 {
+    font-size: 1.1rem;
+  }
+
+  /* Landing: stack vertically */
+  .landing-layout {
+    flex-direction: column;
+  }
+
+  .landing-hero {
+    padding: 2rem 1.25rem 1rem;
+  }
+
+  .landing-hero h1 {
+    font-size: 1.8rem;
+  }
+
+  .landing-auth {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 1.25rem;
+  }
+
+  /* History: stack vertically */
+  .history-workspace {
+    flex-direction: column;
+  }
+}
+
+/* ─── Tablet (641px – 900px) ─────────────────────────────────────────────── */
+@media (min-width: 641px) and (max-width: 900px) {
+  .page-shell {
+    padding: 1rem;
+  }
+
+  .header-username {
+    display: none;
+  }
+
+  .landing-auth {
+    width: 320px;
+    padding: 2rem 1.5rem;
+  }
+}

@@ -1,4 +1,4 @@
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Student = require("../db/models/Student.model");
 const ApiError = require("../utils/ApiError");
@@ -14,8 +14,8 @@ const issueTokenCookie = (res, student) => {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
@@ -52,6 +52,7 @@ const logout = asyncHandler(async (_req, res) => {
 });
 
 const googleCallback = asyncHandler(async (req, res) => {
+  cosole.log(req.user);
   issueTokenCookie(res, req.user);
   // DEVELOPER: set CLIENT_URL in backend/.env
   res.redirect(process.env.CLIENT_URL);
